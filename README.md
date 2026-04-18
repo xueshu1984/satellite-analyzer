@@ -1,189 +1,113 @@
-# Satellite Analyzer
+<div align="center">
+  <img src="logo.svg" width="150" alt="Satellite Analyzer Logo">
+  <h1>Satellite Analyzer 🛰️🔭</h1>
+  <h3>Decode the Earth. From Space to Spectrum.</h3>
+  <p>A comprehensive Python toolkit for processing, analyzing, and visualizing multi-spectral satellite imagery.</p>
+  
+  <p>
+    <img src="https://img.shields.io/badge/Python-3.11%2B-blue?logo=python" alt="Python">
+    <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
+    <img src="https://img.shields.io/badge/Support-Sentinel%202%20%7C%20Landsat-orange" alt="Satellites">
+  </p>
+</div>
 
-Comprehensive satellite imagery analysis toolkit combining data loading, preprocessing, spectral analysis, object detection, and interactive visualization.
+---
 
-## Features
+## ✨ Features
 
-### Data Loading
-- GeoTIFF and standard image formats (PNG, JPEG)
-- STAC (SpatioTemporal Asset Catalog) interface
-- Synthetic data generation for testing
-- GeoTIFF export
+### 📡 Data Loading & Preprocessing
+*   **Multi-Format Support**: Seamless handling of GeoTIFF, PNG, JPEG, and STAC assets.
+*   **Atmospheric Correction**: Built-in DOS1 and empirical correction models.
+*   **Image Enhancement**: Histogram equalization (CLAHE), gamma correction, and pan-sharpening.
 
-### Preprocessing
-- Normalization (minmax, percentile, z-score)
-- Atmospheric correction (DOS1, empirical)
-- Contrast enhancement (histogram equalization, CLAHE, gamma)
-- Noise reduction (Gaussian, median, bilateral, NL-means)
-- Image sharpening (unsharp mask, Laplacian)
-- Cloud masking
-- Pan-sharpening (Brovey transform)
-- Resampling
+### 🧪 Spectral Analysis
+*   **Indices**: Compute NDVI, NDWI, NDBI, EVI, SAVI, NDMI, GNDVI, and LAI.
+*   **Classification**: K-Means and MiniBatch K-Means for land cover mapping.
+*   **Object Detection**: Automated detection of **buildings**, **water bodies**, and **vegetation**.
 
-### Analysis
-- **Spectral Indices**: NDVI, NDWI, NDBI, EVI, SAVI, NDMI, GNDVI, LAI
-- **Land Cover Classification**: K-means, MiniBatch K-means
-- **Object Detection**:
-  - Buildings (NDVI/NDBI-based)
-  - Water bodies (NDWI-based)
-  - Vegetation (NDVI classification)
-- **Change Detection**: NDVI difference, pixel difference, image ratio
-- **Image Segmentation**: SLIC, Felzenszwalb, Quickshift, Watershed
-- **Feature Extraction**: Statistical, spectral, texture features
+### 🌍 Interactive Visualization
+*   **Map Integration**: Interactive HTML maps via Folium and Leafmap.
+*   **Analysis Dashboard**: One-command generation of full spectral and spatial reports.
+*   **Change Detection**: Pixel-based and ratio-based temporal analysis.
 
-### Visualization
-- RGB and false color composites
-- Spectral index maps
-- Classification overlays
-- Interactive maps (Folium)
-- Comprehensive analysis dashboards
-- Result export (PNG, HTML, TXT)
+---
 
-## Installation
+## 🚀 Quick Start
 
+### 1. Installation
+Clone the repository and install dependencies:
 ```bash
+git clone https://github.com/xueshu1984/satellite-analyzer.git
+cd satellite-analyzer
 pip install -r requirements.txt
 ```
 
-### Core Dependencies
-- numpy, pandas, matplotlib, Pillow, OpenCV
-- rasterio, geopandas, shapely, fiona, pyproj
-- folium, leafmap
-- scikit-learn, scikit-image
-- click, tqdm, pyyaml
-
-## Quick Start
-
-### Generate Synthetic Data and Run Analysis
+### 2. Command Line Usage (CLI)
+No coding required. Run analysis directly from your terminal:
 
 ```bash
-# Generate test data
-python examples/workflow_example.py
-
-# Or run spectral analysis examples
-python examples/spectral_analysis.py
-```
-
-### CLI Usage
-
-```bash
-# Load and preview an image
-python cli.py data load image.tif
-
-# Generate synthetic data
+# Generate synthetic test data
 python cli.py data generate-synthetic -w 512 -h 512 -o data/test.tif
 
-# Compute spectral indices
-python cli.py analyze spectral image.tif -i ndvi ndwi ndbi
+# Compute Spectral Indices
+python cli.py analyze spectral data/test.tif -i ndvi ndwi ndbi
 
-# Classify land cover
-python cli.py analyze classify image.tif -c 5
+# Detect Water Bodies
+python cli.py analyze water data/test.tif
 
-# Detect buildings
-python cli.py analyze buildings image.tif
-
-# Detect water bodies
-python cli.py analyze water image.tif
-
-# Preprocess images
-python cli.py process normalize image.tif
-python cli.py process enhance image.tif
-python cli.py process denoise image.tif
-
-# Generate full analysis dashboard
-python cli.py dashboard image.tif --full
-
-# Show help
-python cli.py info
+# Generate Full Analysis Dashboard
+python cli.py dashboard data/test.tif --full
 ```
 
-### Programmatic Usage
-
+### 3. Python API
+Integrate into your own data pipelines:
 ```python
-from satellite_analyzer import DataLoader, Preprocessor, Analyzer, Visualizer
+from satellite_analyzer import DataLoader, Preprocessor, Analyzer
 
-# Initialize
 loader = DataLoader()
-processor = Preprocessor()
 analyzer = Analyzer()
-viz = Visualizer(output_dir="./output")
 
-# Load data
+# Load and Analyze
 data = loader.load_geotiff("satellite.tif")
-# or generate synthetic data
-data = loader.create_synthetic_data(width=512, height=512, bands=4)
-
-arr = data["array"]
-
-# Preprocess
-normalized = processor.normalize(arr, method="percentile")
-enhanced = processor.enhance_contrast(normalized, method="clahe")
-denoised = processor.reduce_noise(enhanced, method="gaussian")
-
-# Analyze
-ndvi = analyzer.compute_spectral_index(denoised, "ndvi")
-lc = analyzer.classify_land_cover(denoised, n_classes=5)
-buildings = analyzer.detect_buildings(denoised)
-water = analyzer.detect_water(denoised)
-vegetation = analyzer.detect_vegetation(denoised)
-
-# Visualize
-viz.display_rgb(denoised, save=True, filename="rgb.png")
-viz.display_index_map(ndvi, "ndvi", save=True)
-viz.display_classification(lc["labels"], lc["class_map"], save=True)
-viz.create_dashboard(denoised, {"vegetation": vegetation, "water": water}, save=True)
+ndvi = analyzer.compute_spectral_index(data['array'], 'ndvi')
 ```
 
-## Project Structure
+---
 
-```
+## 📊 Supported Indices
+
+| Index | Full Name | Application |
+| :--- | :--- | :--- |
+| **NDVI** | Normalized Difference Vegetation Index | 🌿 Vegetation Health |
+| **NDWI** | Normalized Difference Water Index | 💧 Water Detection |
+| **NDBI** | Normalized Difference Built-up Index | 🏢 Urban/Built-up Areas |
+| **EVI** | Enhanced Vegetation Index | 🌱 High-biomass regions |
+| **SAVI** | Soil-Adjusted Vegetation Index | 🏜️ Sparse vegetation |
+
+---
+
+## 📁 Project Structure
+
+```text
 satellite-analyzer/
-├── satellite_analyzer/
-│   ├── __init__.py          # Package initialization
-│   ├── data_loader.py       # Data loading and export
-│   ├── preprocessing.py     # Image preprocessing
-│   ├── analysis.py          # Analysis algorithms
-│   └── visualization.py     # Visualization tools
-├── examples/
-│   ├── workflow_example.py  # Complete workflow example
-│   └── spectral_analysis.py # Spectral analysis examples
-├── tests/                   # Test files
-├── data/                    # Input data
-├── output/                  # Output results
-├── cli.py                   # Command-line interface
-├── requirements.txt         # Python dependencies
-└── README.md               # This file
+├── satellite_analyzer/   # Core logic
+│   ├── data_loader.py    # IO & Synthetic data
+│   ├── preprocessing.py  # Noise reduction & correction
+│   ├── analysis.py       # Indices & Classification
+│   └── visualization.py  # Maps & Dashboards
+├── examples/             # Demo scripts
+├── cli.py                # Command-line interface
+└── requirements.txt      # Dependencies
 ```
 
-## Supported Satellites
+---
 
-| Satellite | Bands | Resolution |
-|-----------|-------|------------|
-| Sentinel-2 | Blue, Green, Red, NIR | 10m |
-| Landsat 8 | Blue, Green, Red, NIR | 30m |
-| Landsat 9 | Blue, Green, Red, NIR | 30m |
+## 📜 License
 
-## Spectral Indices
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-| Index | Formula | Application |
-|-------|---------|-------------|
-| NDVI | (NIR - Red) / (NIR + Red) | Vegetation health |
-| NDWI | (Green - NIR) / (Green + NIR) | Water detection |
-| NDBI | (SWIR - NIR) / (SWIR + NIR) | Built-up areas |
-| EVI | 2.5 × (NIR - Red) / (NIR + 6×Red - 7.5×Blue + 1) | Enhanced vegetation |
-| SAVI | (NIR - Red) / (NIR + Red + 0.5) × 1.5 | Soil-adjusted vegetation |
-| NDMI | (NIR - SWIR) / (NIR + SWIR) | Moisture content |
-| GNDVI | (NIR - Green) / (NIR + Green) | Green vegetation |
-| LAI | 3.618 × EVI - 0.118 | Leaf area index |
+---
 
-## Examples
-
-### Example 1: Complete Workflow
-Run `examples/workflow_example.py` for a full demonstration of the analysis pipeline.
-
-### Example 2: Spectral Analysis
-Run `examples/spectral_analysis.py` for detailed spectral index comparison and analysis.
-
-## License
-
-MIT License
+<div align="center">
+  <strong>Made with ❤️ by xueshu1984</strong>
+</div>
